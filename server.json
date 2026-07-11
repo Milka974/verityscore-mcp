@@ -1,7 +1,16 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.verityscore/geo-audit",
+  "title": "Verity Score",
   "description": "GEO audit for Shopify: AI readiness score, recommendations, and 15 vertical checklists.",
+  "websiteUrl": "https://verityscore.io",
+  "icons": [
+    {
+      "src": "https://verityscore.io/logo.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/Milka974/verityscore-mcp",
     "source": "github"
