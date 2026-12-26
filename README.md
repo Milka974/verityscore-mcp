@@ -1,118 +1,45 @@
-# @verityscore/mcp-server
+# Verity Score MCP server
 
-MCP (Model Context Protocol) server for [Verity Score](https://verityscore.io) — the Shopify-first GEO audit platform.
+Let Claude, ChatGPT or another MCP client read your store's [Verity Score](https://verityscore.io) results: how AI assistants describe and recommend your store, what to fix first, and what changed.
 
-## 5 Tools
+**Server URL:** `https://app.verityscore.io/mcp`
 
-| Tool | Description |
-|------|-------------|
-| `get_geo_score` | GEO readiness score for a Shopify store (8 dimensions, top findings, report link) |
-| `check_ai_readiness` | Real-time check of 5 AI discovery files (robots.txt, llms.txt, ai.txt, agent-card.json, sitemap.xml) |
-| `get_recommendations` | Top 3 priority fixes with estimated revenue impact |
-| `explain_topic` | Expert guides on 19 GEO & AI commerce topics |
-| `get_vertical_info` | Checklists & benchmarks for 15 e-commerce verticals |
+## Before you start
 
-## Quick Start
+You need the [Verity Score app](https://apps.shopify.com/verity-score) installed on your Shopify store.
 
-### Use the hosted server (recommended)
+## Connect
 
-Add to your Claude Desktop or MCP client config:
+1. In your assistant, add a custom connector (custom MCP server) with the URL above.
+2. Sign in when the assistant asks. Verity Score opens in your Shopify admin.
+3. Check the store name, then select **Allow**.
 
-```json
-{
-  "mcpServers": {
-    "verity-score": {
-      "url": "https://mcp.verityscore.io/mcp"
-    }
-  }
-}
-```
+To disconnect, open Verity Score in Shopify, then **Settings › Integrations › Share verified store data with AI**.
 
-### Run locally
+## What it can answer
 
-```bash
-npx @verityscore/mcp-server
-```
+| Question | Tool |
+|----------|------|
+| Is my store ready for AI shopping? | `verity_get_readiness_summary` |
+| What should I fix first, and why? | `verity_list_priority_issues`, `verity_get_issue_details` |
+| Do AI assistants recommend my store? | `verity_get_prompt_tracking`, `verity_get_prompt_group`, `verity_get_answer_evidence` |
+| Which brands do they name instead? | `verity_get_competitors` |
+| What traffic and orders came from AI? | `verity_get_monitoring_summary`, `verity_get_monthly_report` |
+| Did the corrections I applied work? | `verity_get_fix_results` |
+| Did any result get worse? | `verity_get_recent_regressions` |
+| What product or FAQ information is missing? | `verity_get_knowledge_coverage`, `verity_find_products`, `verity_get_product_details`, `verity_search_faqs` |
+| Is my setup complete? | `verity_get_setup_status`, `verity_get_integration_status`, `verity_get_usage_summary` |
+| Which stores does this connection read? | `verity_list_stores`, `verity_add_store_link`, `verity_manage_link` |
 
-The server starts on `http://localhost:3100/mcp`.
+## Access and privacy
 
-### Test with curl
+- Sign-in uses OAuth with PKCE. Access is read-only (`verity.read`).
+- Each store is approved in its own Shopify admin.
+- Never shared: customer records, order details, internal notes and full AI answer text.
 
-```bash
-# List all tools
-curl -X POST http://localhost:3100/mcp \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","method":"tools/list","id":1}'
+## The older `@verityscore/mcp-server` package
 
-# Check AI readiness of any site
-curl -X POST http://localhost:3100/mcp \
-  -H "Content-Type: application/json" \
-  -H "Accept: application/json, text/event-stream" \
-  -d '{"jsonrpc":"2.0","method":"tools/call","params":{"name":"check_ai_readiness","arguments":{"domain":"mybrand.com"}},"id":2}'
-```
-
-## Architecture
-
-- **Transport**: Streamable HTTP (stateless)
-- **Auth**: None (rate-limited to 10 req/min/IP)
-- **Protocol**: MCP v2025-03-26
-- **SDK**: `@modelcontextprotocol/sdk` v1.x
-
-## Tools Detail
-
-### `get_geo_score`
-
-Returns the GEO audit score for a Shopify store. If the store has been audited, returns scores across 8 dimensions + top 5 issues. If not yet audited, queues it for analysis within 72 hours.
-
-```
-Input:  { "domain": "mybrand.com" }
-Output: { "status": "audited", "scores": [...], "topIssues": [...], "reportUrl": "..." }
-```
-
-### `check_ai_readiness`
-
-Real-time check of 5 AI discovery files. No database needed — fetches files directly from the target domain.
-
-```
-Input:  { "domain": "mybrand.com" }
-Output: { "score": 3, "maxScore": 5, "checks": [...], "recommendation": "..." }
-```
-
-### `get_recommendations`
-
-Returns top 3 actionable fixes sorted by revenue impact.
-
-```
-Input:  { "domain": "mybrand.com" }
-Output: { "totalIssues": 42, "topRecommendations": [{ "priority": 1, "title": "...", "fix": "..." }] }
-```
-
-### `explain_topic`
-
-Expert knowledge base covering 19 GEO topics. Fuzzy-matches by slug, tag, or title.
-
-```
-Input:  { "topic": "schema.org" }
-Output: { "title": "Schema.org Product: Why and How", "keyPoints": [...], "readMore": {...} }
-```
-
-### `get_vertical_info`
-
-Checklists and benchmarks for 15 e-commerce verticals. Without argument, lists all verticals.
-
-```
-Input:  { "vertical": "beauty" }
-Output: { "checklist": { "requiredContent": [...], "expectedTrust": [...] }, "benchmarks": {...} }
-```
-
-## Links
-
-- **Hosted MCP**: https://mcp.verityscore.io/mcp
-- **Website**: https://verityscore.io
-- **Free Audit**: https://verityscore.io/fr/
-- **Knowledge Base**: https://verityscore.io/en/kb/
-- **Agent Card**: https://verityscore.io/.well-known/agent-card.json
+The first public server, `mcp.verityscore.io`, is no longer in service, and the `@verityscore/mcp-server` npm package that points to it is retired. Its five tools (`get_geo_score`, `check_ai_readiness`, `get_recommendations`, `explain_topic`, `get_vertical_info`) are not part of the current server.
 
 ## License
 
